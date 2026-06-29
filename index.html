@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Oral - Narrativas Digitales</title>
+<style>
+:root{--bg:#7d0500;--ink:#151515;--red:#e60012;--orange:#ff7900;--yellow:#ffd400;--green:#31b63b;}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(135deg,#b60000 0%,#ef1700 44%,#ff7a00 100%);}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 80% 7%,rgba(255,212,0,.35),transparent 18%),linear-gradient(120deg,transparent 0 58%,rgba(255,255,255,.18) 59%,transparent 60%),linear-gradient(150deg,transparent 0 63%,rgba(230,0,126,.25) 64%,transparent 65%),linear-gradient(30deg,transparent 0 72%,rgba(20,255,60,.18) 73%,transparent 74%);opacity:.8}
+header{padding:30px 34px 16px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}h1{margin:0;color:white;font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-2px;text-shadow:0 8px 22px rgba(70,0,0,.25)}.sub{color:#fff3eb;font-size:18px;margin-top:9px}.controls{display:flex;gap:10px;flex-wrap:wrap}button{border:0;border-radius:14px;padding:12px 17px;font-weight:850;cursor:pointer;background:#fff;color:#c9000b;box-shadow:0 8px 20px rgba(80,0,0,.22);font-size:15px}button.secondary{background:#ffe7d9;color:#9c2600}button.danger{background:#34a835;color:white}button:hover{transform:translateY(-1px)}main{padding:0 34px 42px;position:relative;z-index:1}.status{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0 16px}.pill{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:10px 16px;font-weight:800;color:#541713;box-shadow:0 8px 22px rgba(60,0,0,.12)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.72);border-radius:22px;padding:18px;box-shadow:0 15px 38px rgba(70,0,0,.18)}.tile{aspect-ratio:1/1;border-radius:12px;border:1px solid #f2b5a8;display:flex;align-items:center;justify-content:center;background:#fffaf7;font-size:22px;font-weight:900;color:#261313;cursor:pointer;transition:.15s}.tile:hover{background:#fff0e9;transform:translateY(-1px)}.tile.used{background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;text-decoration:line-through;border-color:#fff;box-shadow:0 0 0 3px rgba(255,212,0,.55),0 10px 24px rgba(175,0,0,.32)}.modal{position:fixed;inset:0;background:rgba(35,0,0,.62);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}.modal.open{display:flex}.card{width:min(960px,96vw);background:#fffdfb;color:#111;border-radius:24px;padding:28px;box-shadow:0 35px 90px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.75)}.cardTop{display:flex;justify-content:space-between;gap:18px;align-items:start;border-bottom:3px solid var(--red);padding-bottom:18px;margin-bottom:18px}.num{font-size:18px;color:var(--red);font-weight:950;text-transform:uppercase;letter-spacing:.8px}.close{background:#fff1ec;color:var(--red);box-shadow:none;border:1px solid #ffc1b6}.question{font-size:clamp(28px,4vw,48px);line-height:1.08;font-weight:950;margin:18px 0 20px}.answer{display:none;background:#fff2e9;border-left:6px solid var(--orange);padding:18px;border-radius:14px;font-size:22px;line-height:1.45;color:#2b1712}.answer.show{display:block}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.footerLogo{position:fixed;right:24px;bottom:18px;width:105px;opacity:.88;pointer-events:none;z-index:2}.footerLogo img{display:block;width:100%;height:auto}@media(max-width:700px){header,main{padding-left:18px;padding-right:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;padding:12px}.tile{font-size:18px}.footerLogo{width:82px;right:14px;bottom:12px}}
+</style>
+</head>
+<body>
+<header><div><h1>Final Oral<br>Narrativas Digitales</h1><div class="sub">Tablero aleatorio con preguntas independientes. Al tocar un número, queda tachado.</div></div><div class="controls"><button id="newRound">Nueva tanda</button><button class="secondary" id="clearUsed">Limpiar tachados</button><button class="danger" id="resetAll">Reiniciar y mezclar</button></div></header>
+<main><div class="status"><span class="pill" id="counter">0 usadas</span><span class="pill" id="total"></span><span class="pill">Tip: “Nueva tanda” mezcla preguntas y limpia el tablero. “Limpiar tachados” mantiene el orden.</span></div><section class="grid" id="grid"></section></main>
+<div class="modal" id="modal"><article class="card"><div class="cardTop"><div><div class="num" id="modalNum"></div><div id="realId" style="font-size:12px;color:#7d5d55"></div></div><button class="close" id="close">Cerrar</button></div><div class="question" id="question"></div><div class="answer" id="answer"></div><div class="actions"><button id="showAnswer">Mostrar respuesta esperada</button><button class="secondary" id="markClose">Cerrar</button></div></article></div>
+<div class="footerLogo"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDMwLjIuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDkuMDMgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkNhcGFfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDYwMCAyMTAiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDYwMCAyMTA7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDojRkZGRkZGO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTE0OS43LDE0My40VjEwLjdoLTIyLjhsMCwxMzIuOGMwLDAsMCw0LjMtMC4zLDljLTAuNSw3LjItMS41LDE2LjctNy40LDIzLjdjLTQuNSw1LjQtMTEuNSw3LjctMTYuNyw4LjYKCWMtNC45LDAuOS0xNC41LDAuNS0xOC4yLTAuMmMtNS4zLTEtMTEuOS0zLjMtMTYuNi05Yy01LjktNy03LjMtMTcuMi03LjYtMjQuMmMtMC4yLTQuNy0wLjEtOC4xLTAuMS04LjFoMFYxMC43aC0wLjdMMTAsMTAuOHYzLjMKCWMxOS4yLDEuNiwxNi40LDkuNywxNi42LDI0Ljh2MTA0LjNjMCwwLDAuMSw0LjEsMC43LDkuN2MxLjksMTUuMyw5LjMsNDUuOSw2NS43LDQ2LjFjMTguNi0wLjQsMzMuNy00LjIsNDIuMS0xMi44CglDMTQ5LjksMTczLjYsMTQ5LjcsMTQzLjQsMTQ5LjcsMTQzLjQgTTIwOS4zLDEwMi4zbDE4LjYtNTEuNGwxOS4zLDUxLjRIMjA5LjN6IE0yNDEuNywxMC43bC0zOC43LDBWMTRjMTMuMywxLjEsMTUuOCw3LDE0LjQsMTQuNQoJYy0wLjMsMi4xLTIuMyw4LjEtNC42LDE0Yy0yLjgsNy42LTU4LjUsMTU2LjctNTguNSwxNTYuN2gyMS40bDMwLjUtODMuNmg0NS40bDMwLDgzLjZIMzEzTDI0MS43LDEwLjd6IE01NDUuNywxODMuMQoJYy0yMC4xLDAtMjIuNS04LTIyLjUtMjMuNGwtMC41LTU3LjVoNTEuMXYtMC43aDAuMVY5MS4xYzAsMCwwLDAtMC4xLDB2LTQuMmgtNTFsLTAuMSwwbDAtNDQuOGMwLTE0LjMsMS40LTE3LjMsMTctMTcuM2g1MC4yCglsMC4xLTE0LjFINDcyLjNWMTRjMTkuMiwxLjUsMTYuNCw5LjcsMTYuNywyNC45djE2MC4zaDEwMXYtMTYuMUw1NDUuNywxODMuMXogTTQzMC44LDExOS41Yy0wLjUsNC43LTEuMiw5LjktMi4zLDE1CgljLTEuMyw2LTQuOSwxNi45LTcuNSwyMmMtMy45LDcuNS04LDE1LjUtMTcuNiwyMS4xYy05LjksNS44LTE3LjMsOC4zLTMwLjYsOC4zYy00LjEsMC03LjctMC43LTEwLjEtMS41VjI1LjIKCWMyLjQtMC44LDUuNy0xLjEsOS44LTEuMWM1MC41LDAsNTguMywzNy4zLDU5LjEsNzcuNkM0MzEuNywxMDQuOSw0MzEuNiwxMTEuNiw0MzAuOCwxMTkuNSBNNDY1LjIsMTAxLjdjMC03Ny43LTQ1LjYtOTAuNi0xMDMuOC05MQoJbC00OS41LDB2My4zYzE5LjIsMS42LDE2LjQsOS43LDE2LjYsMjQuOHYxMDUuNWgwLjJ2NTQuOWwzMi42LDBjNDcuNi0wLjMsODYuMS05LjEsOTguOC01NC45aDAKCUM0NjMuNiwxMzIuOCw0NjUuMiwxMTguNyw0NjUuMiwxMDEuNyIvPgo8L3N2Zz4K" alt="UADE"></div>
+<script>
+const QUESTIONS=[
+  {
+    "q": "¿Qué es un ecosistema de medios?",
+    "a": "Es una red sociotécnica formada por productores, consumidores, textos, medios e interfaces. Sus partes se relacionan entre sí y la aparición de un nuevo medio modifica la estructura de todo el sistema, generando combinaciones entre lo nuevo y lo viejo."
+  },
+  {
+    "q": "¿Qué caracteriza a un ecosistema de medios analógico?",
+    "a": "Se organiza alrededor de medios tradicionales, con producción más centralizada, circulación más lineal, audiencias más pasivas y menos posibilidades de interacción inmediata."
+  },
+  {
+    "q": "¿Qué caracteriza a un ecosistema de medios digital?",
+    "a": "Se caracteriza por la convergencia de medios, la circulación multiplataforma, la participación activa de los usuarios, la interacción en tiempo real y la producción de contenidos por parte de audiencias y marcas."
+  },
+  {
+    "q": "¿Cuál es la principal diferencia entre el ecosistema analógico y el digital?",
+    "a": "En el ecosistema analógico predominan los medios masivos, la comunicación unidireccional y audiencias más pasivas. En el digital hay interacción, participación, circulación en múltiples plataformas y usuarios que también producen y distribuyen contenidos."
+  },
+  {
+    "q": "¿Qué son las narrativas transmedia?",
+    "a": "Son relatos que se desarrollan a través de múltiples medios o plataformas, donde cada medio aporta una parte significativa del universo narrativo y la audiencia puede participar o expandir la historia."
+  },
+  {
+    "q": "Mencione tres características de las narrativas transmedia.",
+    "a": "Suceden a través de más de un medio, la audiencia participa e interactúa con la narrativa, y se desarrolla un universo narrativo amplio que puede expandirse."
+  },
+  {
+    "q": "¿Es lo mismo transmedia que crossmedia?",
+    "a": "No. En crossmedia el mismo contenido o mensaje se adapta y distribuye en varios medios. En transmedia, cada medio aporta una parte diferente y complementaria del universo narrativo."
+  },
+  {
+    "q": "¿Qué define a una producción crossmedia?",
+    "a": "Es una producción integrada que usa más de un medio, donde los contenidos se apoyan entre sí, se distribuyen en distintos dispositivos y el uso de cada medio responde a las necesidades del mensaje, historia u objetivo."
+  },
+  {
+    "q": "¿Por qué en crossmedia los medios deben apoyarse entre sí?",
+    "a": "Porque cada medio tiene potencialidades específicas. El objetivo es que el mensaje circule mejor y sea accesible desde distintos dispositivos sin que la estrategia se vuelva una simple repetición sin sentido."
+  },
+  {
+    "q": "¿Harry Potter puede considerarse un caso transmedia o crossmedia?",
+    "a": "Puede considerarse principalmente transmedia porque su universo se expande en libros, películas, videojuegos, parques temáticos, sitios web y productos que amplían la experiencia narrativa."
+  },
+  {
+    "q": "¿Qué son los medios tradicionales?",
+    "a": "Son medios como la televisión, la radio, la prensa gráfica y el cine, asociados a una lógica de producción más centralizada y a una distribución masiva."
+  },
+  {
+    "q": "¿Qué es el storytelling digital?",
+    "a": "Es la construcción de relatos pensados para entornos digitales, combinando texto, imagen, sonido, video, interacción y plataformas para comunicar una historia de manera atractiva."
+  },
+  {
+    "q": "¿La estructura del storytelling digital es igual a la narrativa tradicional?",
+    "a": "En su base sí: hay un narrador, una audiencia y un argumento. Lo digital agrega recursos como interactividad, multimedia, circulación social y adaptación a distintas plataformas."
+  },
+  {
+    "q": "¿Cuáles son los componentes básicos de una narrativa?",
+    "a": "Un narrador, una audiencia y un argumento o historia. En medios digitales también importan el soporte, la interacción y la forma de circulación."
+  },
+  {
+    "q": "¿Quién fue Joe Lambert en relación con la narrativa digital?",
+    "a": "Fue uno de los referentes del digital storytelling. Propuso siete elementos para construir relatos digitales personales, claros y emocionalmente efectivos."
+  },
+  {
+    "q": "Mencione algunos de los siete elementos de la narrativa digital según Lambert.",
+    "a": "Punto de vista, pregunta dramática, contenido emocional, voz, banda sonora, economía de recursos y ritmo."
+  },
+  {
+    "q": "¿Qué significa el punto de vista en una narrativa digital?",
+    "a": "Es la perspectiva desde la cual se cuenta la historia. Define quién habla, desde dónde mira el tema y qué posición toma frente a lo narrado."
+  },
+  {
+    "q": "Dé un ejemplo de punto de vista en una narrativa digital.",
+    "a": "Una historia sobre transporte público puede contarse desde el punto de vista de un usuario que viaja todos los días, de un chofer, de una persona con discapacidad o de una autoridad pública. Cada mirada cambia el relato."
+  },
+  {
+    "q": "¿Qué significa usar la voz en una narrativa digital?",
+    "a": "Significa hacer visible una mirada personal o una forma propia de contar. La voz puede ser literal, como una locución, o narrativa, como el tono y la perspectiva del relato."
+  },
+  {
+    "q": "¿Cómo se puede hacer que una narrativa sea más personal?",
+    "a": "Trabajando una voz clara, un punto de vista definido, detalles concretos, experiencias propias o cercanas y una forma de contar que no parezca genérica."
+  },
+  {
+    "q": "¿Qué es el contenido emocional en una narrativa digital?",
+    "a": "Es el componente que conecta con la sensibilidad de la audiencia. No significa manipular, sino construir una historia que genere empatía, interés o identificación."
+  },
+  {
+    "q": "Construya un ejemplo breve de narrativa usando contenido emocional.",
+    "a": "Por ejemplo: una campaña de adopción de mascotas puede contar la historia de un perro abandonado que recupera confianza al encontrar una familia. El dato puede ser la cantidad de animales abandonados, pero la emoción aparece en el caso concreto."
+  },
+  {
+    "q": "¿Qué significa ritmo en una narrativa?",
+    "a": "Es la velocidad y organización con la que avanza el relato. Depende de pausas, cortes, duración de escenas, alternancia de información y momentos de mayor o menor intensidad."
+  },
+  {
+    "q": "¿Qué significa economía de recursos en la narrativa digital?",
+    "a": "Significa usar solo los elementos necesarios para contar mejor la historia. No sobrecargar con imágenes, textos, sonidos o efectos que no aportan al sentido."
+  },
+  {
+    "q": "¿El storytelling es un formato de contenido?",
+    "a": "No exactamente. El storytelling es una estrategia narrativa. Puede aplicarse a distintos formatos: video, reel, hilo, podcast, nota interactiva, campaña o presentación."
+  },
+  {
+    "q": "¿Qué es engagement?",
+    "a": "Es el nivel de interacción o vínculo que genera un contenido con la audiencia. Puede expresarse en likes, comentarios, compartidos, guardados, clics u otras acciones."
+  },
+  {
+    "q": "¿Qué diferencia hay entre alcance e impresiones?",
+    "a": "El alcance mide usuarios únicos que vieron un contenido. Las impresiones miden la cantidad total de veces que el contenido fue mostrado, aunque una misma persona lo vea varias veces."
+  },
+  {
+    "q": "¿Qué es el alcance en redes sociales?",
+    "a": "Es la cantidad de usuarios únicos que fueron expuestos a un contenido."
+  },
+  {
+    "q": "¿Qué es el alcance viral?",
+    "a": "Es el alcance generado cuando los usuarios comparten, comentan o redistribuyen un contenido, haciendo que llegue a personas fuera de la audiencia inicial."
+  },
+  {
+    "q": "¿Cómo se mide el alcance?",
+    "a": "Se mide contando usuarios únicos alcanzados por una publicación, campaña o contenido. No debe confundirse con impresiones."
+  },
+  {
+    "q": "¿Qué son las impresiones?",
+    "a": "Son la cantidad total de veces que se muestra un contenido. Una misma persona puede generar varias impresiones si ve el contenido más de una vez."
+  },
+  {
+    "q": "¿Un número alto de impresiones siempre significa que se llegó a mucha gente?",
+    "a": "No necesariamente. Puede haber muchas impresiones porque pocas personas vieron el contenido varias veces. Para saber cuántas personas únicas lo vieron hay que mirar el alcance."
+  },
+  {
+    "q": "¿Se puede medir el sentimiento en redes sociales?",
+    "a": "Sí. Se puede analizar si las menciones, comentarios o respuestas son positivas, negativas o neutras, aunque siempre conviene revisar el contexto para no depender solo de una clasificación automática."
+  },
+  {
+    "q": "¿Un posteo con mucho engagement puede tener opiniones negativas?",
+    "a": "Sí. Un contenido puede generar muchas interacciones porque provoca enojo, rechazo o polémica. Por eso engagement alto no siempre significa buena recepción."
+  },
+  {
+    "q": "Si una marca tiene un posteo viral con comentarios negativos, ¿qué debería hacer?",
+    "a": "Debería analizar el sentimiento, identificar el problema, responder con cuidado, evitar negar la crítica y ajustar la comunicación o la acción de marca si corresponde."
+  },
+  {
+    "q": "¿Qué es el engagement rate?",
+    "a": "Es una tasa que relaciona las interacciones con una base de comparación, como alcance, impresiones o cantidad de seguidores."
+  },
+  {
+    "q": "¿De qué formas se puede calcular el engagement rate?",
+    "a": "Puede calcularse sobre alcance, impresiones o seguidores. Por eso es importante aclarar siempre qué fórmula se está usando."
+  },
+  {
+    "q": "¿Por qué no todas las publicaciones aparecen en el feed de una red social?",
+    "a": "Porque los algoritmos jerarquizan contenidos según relevancia, interacción previa, tiempo de publicación, formato, intereses del usuario y otros criterios."
+  },
+  {
+    "q": "¿Qué hace un Community Manager?",
+    "a": "Gestiona la comunidad de una marca en redes: publica, responde, modera conversaciones, adapta el tono, escucha a la audiencia y detecta oportunidades o conflictos."
+  },
+  {
+    "q": "Sos Community Manager de una marca: ¿qué acciones básicas realizarías?",
+    "a": "Definiría tono de comunicación, respondería comentarios y mensajes, programaría publicaciones, monitorearía métricas y elevaría alertas si aparece una crisis o tema sensible."
+  },
+  {
+    "q": "¿Qué hace un Social Media Manager?",
+    "a": "Planifica la estrategia de redes sociales: objetivos, calendario, tono, campañas, métricas, plataformas, segmentación y coordinación del equipo."
+  },
+  {
+    "q": "¿Cuál es la diferencia entre Community Manager y Social Media Manager?",
+    "a": "El Social Media Manager piensa la estrategia general; el Community Manager ejecuta, conversa con la comunidad y gestiona la presencia cotidiana de la marca."
+  },
+  {
+    "q": "Sos influencer de Perfumes Arrayanes del Sur: ¿qué tipo de contenido podrías hacer?",
+    "a": "Podría crear una historia sensorial: mostrar el perfume en un contexto patagónico, asociarlo con recuerdos, naturaleza y ocasión de uso, y cerrar con una recomendación auténtica."
+  },
+  {
+    "q": "¿Qué le pedirías a una AI influencer en una campaña de marca?",
+    "a": "Le pediría coherencia con la identidad de marca, tono claro, estética definida, transparencia, adaptación a la audiencia y contenidos que no parezcan genéricos."
+  },
+  {
+    "q": "¿Qué es un prosumidor?",
+    "a": "Es un usuario que no solo consume contenidos, sino que también produce, comparte, comenta, remezcla o distribuye información."
+  },
+  {
+    "q": "¿Qué tipos de usuarios pueden existir en entornos digitales?",
+    "a": "Consumidores, críticos, editores, distribuidores y productores, entre otros. Cada tipo se diferencia por su nivel de participación."
+  },
+  {
+    "q": "¿Qué sostiene la teoría de la desigualdad participativa?",
+    "a": "Que en las comunidades digitales no todos participan de la misma manera: una minoría produce mucho contenido, otro grupo participa ocasionalmente y la mayoría solo observa o consume."
+  },
+  {
+    "q": "¿Qué significa la regla 90-9-1?",
+    "a": "Que aproximadamente el 90% de los usuarios observa o consume, el 9% participa ocasionalmente y el 1% produce la mayor parte del contenido."
+  },
+  {
+    "q": "¿Qué caracteriza a un usuario consumidor?",
+    "a": "Consume contenidos, lee, mira o escucha, pero no necesariamente comenta, comparte o produce."
+  },
+  {
+    "q": "¿Qué caracteriza a un usuario crítico?",
+    "a": "Evalúa, comenta, opina, reseña o reacciona frente a contenidos creados por otros."
+  },
+  {
+    "q": "¿Qué caracteriza a un usuario distribuidor?",
+    "a": "Comparte, reenvía o amplifica contenidos dentro de su red, ayudando a que circulen."
+  },
+  {
+    "q": "¿Qué caracteriza a un usuario productor?",
+    "a": "Crea contenido original: videos, textos, imágenes, podcasts, publicaciones o piezas para redes."
+  },
+  {
+    "q": "¿Quiénes son las audiencias en comunicación digital?",
+    "a": "Son los grupos de personas que reciben, interpretan, interactúan y pueden redistribuir los contenidos. En digital no son solo receptoras: también pueden participar."
+  },
+  {
+    "q": "¿Qué es un proto-usuario?",
+    "a": "Es una hipótesis inicial sobre un posible usuario o audiencia. Se construye con supuestos y sirve como punto de partida antes de validar con investigación."
+  },
+  {
+    "q": "¿Qué es una persona en UX o comunicación digital?",
+    "a": "Es una representación sintética de un usuario o audiencia basada en información, comportamientos, necesidades, motivaciones y contexto."
+  },
+  {
+    "q": "¿Cuál es la diferencia entre un proto-usuario y una persona?",
+    "a": "El proto-usuario se basa más en hipótesis iniciales; la persona debería construirse o validarse con datos e investigación sobre usuarios reales."
+  },
+  {
+    "q": "Inventá un proto-usuario para una marca de chocolates.",
+    "a": "Ejemplo: Martina, 28 años, trabaja muchas horas, compra chocolates como premio personal, valora sabores intensos y packaging atractivo, y descubre marcas por Instagram o recomendaciones."
+  },
+  {
+    "q": "¿Qué es un mapa de empatía?",
+    "a": "Es una herramienta que ayuda a comprender a un usuario organizando lo que piensa, siente, ve, oye, dice, hace, sus dolores y sus necesidades."
+  },
+  {
+    "q": "¿Cuál es el objetivo de un mapa de empatía?",
+    "a": "Comprender mejor a la audiencia o usuario para diseñar mensajes, productos o contenidos más adecuados a sus necesidades y contexto."
+  },
+  {
+    "q": "¿Qué cuadrantes o dimensiones suele incluir un mapa de empatía?",
+    "a": "Suele incluir qué piensa y siente, qué ve, qué oye, qué dice y hace, cuáles son sus dolores y cuáles son sus necesidades o ganancias."
+  },
+  {
+    "q": "¿Puede haber sesgos en un mapa de empatía?",
+    "a": "Sí. Puede reflejar prejuicios del equipo si no se valida con investigación. Para reducir sesgos conviene usar datos, entrevistas, observación y revisión crítica."
+  },
+  {
+    "q": "¿Qué es social branding?",
+    "a": "Es la construcción y gestión de una marca en entornos sociales digitales, a partir de su identidad, tono, valores, contenidos, comunidad e interacción."
+  },
+  {
+    "q": "¿Cuál es un error común de las marcas en redes sociales?",
+    "a": "Hablar solo de sí mismas, ignorar a la audiencia o copiar tendencias sin coherencia con su identidad. Eso puede generar una comunicación forzada o poco auténtica."
+  },
+  {
+    "q": "¿Qué significa que una marca caiga en una comunicación egocéntrica?",
+    "a": "Que centra todo el mensaje en lo que quiere decir la marca y no en lo que le interesa, necesita o valora la audiencia."
+  },
+  {
+    "q": "¿Qué copy puede marcar diferencias en redes sociales?",
+    "a": "El copy que es claro, breve, específico, con una voz reconocible, orientado a la audiencia y con una acción o idea fuerte."
+  },
+  {
+    "q": "¿Cuáles son algunos tips para escribir un buen copy?",
+    "a": "Conocer a la audiencia, escribir con claridad, evitar relleno, usar un tono coherente, empezar con una idea fuerte y cerrar con una acción o remate."
+  },
+  {
+    "q": "¿Cuál es el origen de los emojis?",
+    "a": "Surgen en Japón en el contexto de la comunicación móvil digital. Se expanden globalmente como recursos visuales para expresar emociones, ideas y tonos en mensajes breves."
+  },
+  {
+    "q": "¿Para qué sirven los emojis en comunicación digital?",
+    "a": "Sirven para aportar tono, emoción, síntesis visual y cercanía, aunque deben usarse de manera coherente con la marca y el contexto."
+  },
+  {
+    "q": "¿Qué tipos de hashtags se pueden usar?",
+    "a": "Hashtags de marca, de campaña, de comunidad, de tendencia, de evento, de tema o de ubicación."
+  },
+  {
+    "q": "¿Qué es la nomofobia?",
+    "a": "Es el miedo o ansiedad a estar sin el teléfono móvil, sin batería, sin señal o desconectado."
+  },
+  {
+    "q": "¿Qué significa mobile first?",
+    "a": "Es pensar primero la experiencia para dispositivos móviles y luego adaptarla a pantallas más grandes, porque gran parte del consumo digital ocurre desde el celular."
+  },
+  {
+    "q": "¿Por qué mobile first es importante en narrativas digitales?",
+    "a": "Porque condiciona duración, formato, lectura, tamaño de textos, ritmo, interacción y diseño visual de los contenidos."
+  },
+  {
+    "q": "¿Qué es video storytelling?",
+    "a": "Es contar una historia mediante recursos audiovisuales, combinando imagen, sonido, ritmo, edición, texto en pantalla y estructura narrativa."
+  },
+  {
+    "q": "¿Qué caracteriza al lenguaje audiovisual en redes sociales?",
+    "a": "La brevedad, el ritmo rápido, el impacto inicial, el uso de texto en pantalla, subtítulos, música, encuadres verticales y adaptación a la plataforma."
+  },
+  {
+    "q": "¿Cuál es la diferencia entre escena y plano?",
+    "a": "El plano es una toma o unidad visual continua. La escena es una unidad narrativa compuesta por uno o varios planos que ocurren en un mismo momento o situación."
+  },
+  {
+    "q": "Mencione algunos tipos de planos y sus características.",
+    "a": "Plano general muestra contexto; plano medio muestra al sujeto y parte del entorno; primer plano destaca rostro o emoción; plano detalle muestra un objeto o gesto específico."
+  },
+  {
+    "q": "¿Cómo se puede contar algo poderoso en 30 segundos?",
+    "a": "Con una idea clara, un inicio fuerte, pocos elementos, ritmo preciso, imágenes significativas, emoción y un cierre memorable o una acción concreta."
+  },
+  {
+    "q": "¿Por qué el primer segundo de un video en redes es importante?",
+    "a": "Porque define si la audiencia se queda o sigue de largo. Debe captar atención con una imagen, frase, conflicto o promesa clara."
+  },
+  {
+    "q": "¿Qué función cumplen los subtítulos en videos para redes?",
+    "a": "Permiten comprender el contenido sin sonido, mejoran accesibilidad y ayudan a retener la atención en contextos de consumo móvil."
+  },
+  {
+    "q": "¿Por qué una narrativa digital debe adaptarse a cada plataforma?",
+    "a": "Porque cada plataforma tiene formatos, usos, tiempos de atención, públicos y códigos propios. No alcanza con publicar exactamente lo mismo en todos lados."
+  },
+  {
+    "q": "¿Qué significa adaptar un contenido sin perder identidad de marca?",
+    "a": "Significa ajustar formato, tono y duración a cada plataforma, pero manteniendo coherencia visual, narrativa y conceptual con la marca."
+  },
+  {
+    "q": "¿Qué diferencia hay entre publicar contenido y construir una narrativa?",
+    "a": "Publicar contenido puede ser una acción aislada. Construir una narrativa implica ordenar piezas con sentido, continuidad, punto de vista y objetivos claros."
+  },
+  {
+    "q": "¿Qué es una audiencia activa?",
+    "a": "Es una audiencia que no solo recibe contenido, sino que comenta, comparte, interpreta, crea respuestas o participa en la expansión del relato."
+  },
+  {
+    "q": "¿Por qué la participación de la audiencia es clave en lo transmedia?",
+    "a": "Porque la audiencia puede explorar, conectar piezas, producir contenidos derivados, comentar, compartir y contribuir a la expansión del universo narrativo."
+  },
+  {
+    "q": "¿Qué significa universo narrativo?",
+    "a": "Es el conjunto de personajes, escenarios, conflictos, reglas, temas y situaciones que permiten que una historia se expanda más allá de una pieza puntual."
+  },
+  {
+    "q": "¿Puede una marca construir un universo narrativo?",
+    "a": "Sí. Puede hacerlo cuando define una identidad, personajes, tono, valores, historias recurrentes y contenidos que se conectan entre sí."
+  },
+  {
+    "q": "¿Qué diferencia hay entre interacción y participación?",
+    "a": "La interacción puede ser una acción simple, como dar like o comentar. La participación implica una intervención más activa en la construcción, circulación o expansión del contenido."
+  },
+  {
+    "q": "¿Por qué no conviene medir una campaña solo con likes?",
+    "a": "Porque los likes son una señal parcial. También deben considerarse alcance, comentarios, compartidos, guardados, clics, sentimiento, conversiones y objetivos de la campaña."
+  },
+  {
+    "q": "¿Qué métrica miraría si quiere saber cuántas personas únicas vieron un contenido?",
+    "a": "Miraría el alcance."
+  },
+  {
+    "q": "¿Qué métrica miraría si quiere saber cuántas veces se mostró un contenido?",
+    "a": "Miraría las impresiones."
+  },
+  {
+    "q": "¿Qué métrica miraría si quiere saber si el contenido generó conversación?",
+    "a": "Miraría comentarios, compartidos, respuestas, menciones y también el sentimiento de esas interacciones."
+  },
+  {
+    "q": "¿Qué debería hacer una marca antes de elegir a un influencer?",
+    "a": "Analizar si coincide con la identidad de marca, su audiencia, credibilidad, tono, engagement real, calidad de contenido y posibles riesgos reputacionales."
+  },
+  {
+    "q": "¿Qué riesgo puede tener trabajar con una AI influencer?",
+    "a": "Puede parecer artificial, generar dudas de transparencia, no conectar emocionalmente o producir contenidos poco auténticos si no hay una estrategia clara."
+  },
+  {
+    "q": "¿Por qué es importante el tono de voz de una marca?",
+    "a": "Porque ayuda a que la marca sea reconocible, coherente y cercana para su audiencia. Define cómo habla, responde y construye vínculo."
+  },
+  {
+    "q": "¿Qué significa que un contenido sea compartible?",
+    "a": "Que tiene valor para que alguien quiera reenviarlo: puede informar, emocionar, divertir, representar una identidad o ser útil para otros."
+  },
+  {
+    "q": "¿Qué relación hay entre storytelling y branding?",
+    "a": "El storytelling permite que una marca comunique valores, identidad y propósito a través de historias, no solo mediante mensajes comerciales directos."
+  },
+  {
+    "q": "¿Por qué una historia de marca no debería ser solo publicidad?",
+    "a": "Porque si solo intenta vender puede perder interés y credibilidad. Una buena historia aporta sentido, emoción, utilidad o identificación para la audiencia."
+  },
+  {
+    "q": "¿Qué elementos debería tener un reel narrativo de una marca?",
+    "a": "Un gancho inicial, una situación o conflicto, desarrollo breve, recursos visuales claros, ritmo, tono de marca y cierre con idea o acción."
+  },
+  {
+    "q": "¿Qué diferencia hay entre contenido informativo y contenido narrativo?",
+    "a": "El informativo transmite datos o explicaciones. El narrativo organiza esos elementos como una historia con punto de vista, conflicto, progresión y cierre."
+  },
+  {
+    "q": "¿Por qué las redes sociales favorecen relatos breves y fragmentados?",
+    "a": "Porque el consumo suele ser rápido, móvil, competitivo y atravesado por algoritmos. Por eso las historias deben captar atención y funcionar en piezas cortas."
+  }
+];
+const KEY='final_oral_narrativas_digitales_v1';
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function defaultState(){return{order:shuffle([...Array(QUESTIONS.length).keys()]),used:[]}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.order&&s.order.length===QUESTIONS.length)return s;}catch(e){}return defaultState();}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+let state=loadState();
+function render(){const grid=document.getElementById('grid');grid.innerHTML='';state.order.forEach((qIdx,boardIdx)=>{const b=document.createElement('div');b.className='tile'+(state.used.includes(boardIdx)?' used':'');b.textContent=boardIdx+1;b.onclick=()=>openQuestion(boardIdx);grid.appendChild(b);});document.getElementById('counter').textContent=state.used.length+' usadas';document.getElementById('total').textContent=QUESTIONS.length+' preguntas';}
+function openQuestion(boardIdx){const q=QUESTIONS[state.order[boardIdx]];if(!state.used.includes(boardIdx)){state.used.push(boardIdx);save();render();}document.getElementById('modalNum').textContent='Número '+(boardIdx+1);document.getElementById('realId').textContent='ID interno: N'+String(state.order[boardIdx]+1).padStart(3,'0');document.getElementById('question').textContent=q.q;document.getElementById('answer').textContent=q.a;document.getElementById('answer').classList.remove('show');document.getElementById('showAnswer').textContent='Mostrar respuesta esperada';document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('close').onclick=closeModal;document.getElementById('markClose').onclick=closeModal;document.getElementById('showAnswer').onclick=()=>{const ans=document.getElementById('answer');const show=!ans.classList.contains('show');ans.classList.toggle('show',show);document.getElementById('showAnswer').textContent=show?'Ocultar respuesta':'Mostrar respuesta esperada';};
+document.getElementById('newRound').onclick=()=>{if(confirm('¿Mezclar preguntas y limpiar tachados para una nueva tanda?')){state=defaultState();save();render();}};
+document.getElementById('clearUsed').onclick=()=>{state.used=[];save();render();};
+document.getElementById('resetAll').onclick=()=>{if(confirm('¿Reiniciar y mezclar? Esto borra el estado guardado, mezcla preguntas y limpia tachados.')){localStorage.removeItem(KEY);state=defaultState();render();}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key.toLowerCase()==='r')document.getElementById('showAnswer').click();});
+render();
+</script>
+</body></html>
